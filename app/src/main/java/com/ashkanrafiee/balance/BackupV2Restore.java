@@ -1467,6 +1467,7 @@ final class BackupV2Restore {
             BackupManager.RestoreResult result) throws Exception {
         LinkedHashMap<String, Bank> current = BalanceData.read(context);
         LinkedHashMap<String, Bank> merged = new LinkedHashMap<>(current);
+        LinkedHashMap<String, Bank> manual = ManualBankStore.read(context);
         stage.forEach(BALANCE, payload -> {
             JSONObject row = new JSONObject(payload);
             String key = DottedAccountMigration.storageKey(row.getString("key"));
@@ -1476,12 +1477,19 @@ final class BackupV2Restore {
             account = DottedAccountMigration.account(name, account);
             Bank incoming = new Bank(name, row.getLong("amount"), row.getLong("date"),
                 row.getString("sender"), account);
+            if (ManualBankStore.SENDER.equals(incoming.sender)) {
+                Bank oldManual = manual.get(key);
+                if (oldManual == null || incoming.date > oldManual.date)
+                    manual.put(key, incoming);
+                return;
+            }
             Bank old = merged.get(key);
             // Later rows do not replace a newer row. Equal dates keep the first occurrence, making
             // duplicate backup keys deterministic while still selecting the newest record.
             if (old == null || incoming.date > old.date) merged.put(key, incoming);
         });
 
+        ManualBankStore.write(context, manual);
         for (java.util.Map.Entry<String, Bank> entry : merged.entrySet()) {
             String key = entry.getKey();
             Bank incoming = entry.getValue();
