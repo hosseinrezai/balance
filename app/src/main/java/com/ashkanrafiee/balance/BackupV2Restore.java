@@ -1467,32 +1467,52 @@ final class BackupV2Restore {
             BackupManager.RestoreResult result) throws Exception {
         LinkedHashMap<String, Bank> current = BalanceData.read(context);
         LinkedHashMap<String, Bank> merged = new LinkedHashMap<>(current);
+        LinkedHashMap<String, Bank> manual = ManualBankStore.read(context);
+        final boolean[] manualChanged = {false};
         stage.forEach(BALANCE, payload -> {
             JSONObject row = new JSONObject(payload);
-            String key = DottedAccountMigration.storageKey(row.getString("key"));
             String name = row.getString("name");
             String account = row.has("account") && !row.isNull("account")
                 ? row.getString("account") : null;
             account = DottedAccountMigration.account(name, account);
+            String key = BalanceData.storageKey(name, account);
             Bank incoming = new Bank(name, row.getLong("amount"), row.getLong("date"),
                 row.getString("sender"), account);
+            if (ManualBankStore.SENDER.equals(incoming.sender)) {
+                // A live SMS snapshot wins only when it is at least as recent as the
+                // manually entered opening balance.
+                Bank currentSms = current.get(key);
+                if (currentSms != null && currentSms.date >= incoming.date) return;
+                Bank oldManual = manual.get(key);
+                if (oldManual == null || incoming.date > oldManual.date) {
+                    manual.put(key, incoming);
+                    manualChanged[0] = true;
+                    if (oldManual == null) result.added = Math.incrementExact(result.added);
+                    else result.updated = Math.incrementExact(result.updated);
+                }
+                return;
+            }
             Bank old = merged.get(key);
             // Later rows do not replace a newer row. Equal dates keep the first occurrence, making
             // duplicate backup keys deterministic while still selecting the newest record.
             if (old == null || incoming.date > old.date) merged.put(key, incoming);
         });
 
+        if (manualChanged[0]) ManualBankStore.write(context, manual);
+        boolean smsChanged = false;
         for (java.util.Map.Entry<String, Bank> entry : merged.entrySet()) {
             String key = entry.getKey();
             Bank incoming = entry.getValue();
             Bank old = current.get(key);
             if (old == null) {
                 result.added = Math.incrementExact(result.added);
+                smsChanged = true;
             } else if (incoming.date > old.date) {
                 result.updated = Math.incrementExact(result.updated);
+                smsChanged = true;
             }
         }
-        if (result.added == 0 && result.updated == 0) return;
+        if (!smsChanged) return;
         BalanceData.write(context, merged);
         LinkedHashMap<String, Bank> written = BalanceData.read(context);
         if (!sameBalances(merged, written)) throw new Exception("balance merge was not persisted");
