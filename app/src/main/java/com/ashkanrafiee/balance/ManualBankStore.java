@@ -85,15 +85,12 @@ final class ManualBankStore {
         }
     }
 
-    static void mergeInto(Map<String, Bank> smsBalances) throws Exception {
-        for (Map.Entry<String, Bank> entry : readFromMap(smsBalances).entrySet()) {
-            if (!smsBalances.containsKey(entry.getKey())) smsBalances.put(entry.getKey(), entry.getValue());
+    static void mergeInto(Context context, Map<String, Bank> smsBalances) throws Exception {
+        for (Map.Entry<String, Bank> entry : read(context).entrySet()) {
+            // A current SMS snapshot is authoritative for the exact same bank/account identity.
+            if (!smsBalances.containsKey(entry.getKey()))
+                smsBalances.put(entry.getKey(), entry.getValue());
         }
-    }
-
-    private static Map<String, Bank> readFromMap(Map<String, Bank> ignored) throws Exception {
-        // The argument exists only to keep mergeInto's mutation contract explicit at call sites.
-        return read(ignored instanceof Context ? (Context) ignored : null);
     }
 
     static int mergeImported(Context context, Bank incoming) throws Exception {
