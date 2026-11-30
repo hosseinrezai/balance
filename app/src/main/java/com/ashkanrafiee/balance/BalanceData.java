@@ -1226,7 +1226,8 @@ final class BalanceData {
                 .remove(KEY_RESIDUAL_NOTE_PROVENANCE);
             data.remove(KEY_PENDING_RESIDUAL_NOTE_MIGRATIONS);
             data.remove(KEY_PENDING_TRANSACTION_METADATA_MIGRATIONS);
-            data.remove(KEY_SOURCE_PENDING_BALANCE).remove(KEY_SOURCE_PENDING_HISTORY);
+            data.remove(KEY_SOURCE_PENDING_BALANCE).remove(KEY_SOURCE_PENDING_HISTORY)
+                    .remove(ManualBankStore.KEY);
             if (!data.commit()) throw new IllegalStateException("data reset cleanup failed");
             removeOldTransactionPagesForReset(context);
             DataGeneration.clearRollbackGenerations(context);
