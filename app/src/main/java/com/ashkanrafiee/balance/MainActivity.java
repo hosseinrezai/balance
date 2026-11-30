@@ -2435,7 +2435,8 @@ public class MainActivity extends Activity {
             dialog.setOnShowListener(ignored -> dialog.getButton(
                 android.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener(button -> {
                     String name = bankName.getText().toString().trim();
-                    String account = accountNumber.getText().toString().trim();
+                    String account = TextNormalizer.normalize(
+                        accountNumber.getText().toString()).trim();
                     if (name.isEmpty() || name.length() > 80 || name.indexOf('|') >= 0) {
                         bankName.setError(getString(R.string.manual_bank_invalid_name));
                         return;
