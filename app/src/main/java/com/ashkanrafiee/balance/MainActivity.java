@@ -2389,7 +2389,84 @@ public class MainActivity extends Activity {
             for (BalanceView.BankRow row : view.rows()) {
                 list.addView(buildBankRow(row), ExpressiveUi.widthMatch(this, 0, 10));
             }
+            list.addView(buildAddBankAction(), ExpressiveUi.widthMatch(this, 0, 10));
             return list;
+        }
+
+        private TextView buildAddBankAction() {
+            TextView add = ExpressiveUi.button(this,
+                getString(R.string.dashboard_add_bank_action), false);
+            add.setContentDescription(getString(R.string.dashboard_add_bank_action));
+            add.setOnClickListener(v -> showAddBankDialog());
+            return add;
+        }
+
+        private void showAddBankDialog() {
+            LinearLayout form = ExpressiveUi.column(MainActivity.this);
+            form.setPadding(ExpressiveUi.dp(MainActivity.this, 24), 0,
+                ExpressiveUi.dp(MainActivity.this, 24), 0);
+
+            EditText bankName = new EditText(MainActivity.this);
+            bankName.setSingleLine(true);
+            bankName.setInputType(InputType.TYPE_CLASS_TEXT
+                | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+            bankName.setHint(R.string.manual_bank_name_hint);
+            form.addView(bankName, ExpressiveUi.widthMatch(MainActivity.this, 0, 8));
+
+            EditText accountNumber = new EditText(MainActivity.this);
+            accountNumber.setSingleLine(true);
+            accountNumber.setInputType(InputType.TYPE_CLASS_TEXT);
+            accountNumber.setHint(R.string.manual_bank_account_hint);
+            form.addView(accountNumber, ExpressiveUi.widthMatch(MainActivity.this, 0, 8));
+
+            EditText openingBalance = new EditText(MainActivity.this);
+            openingBalance.setSingleLine(true);
+            openingBalance.setInputType(InputType.TYPE_CLASS_NUMBER
+                | InputType.TYPE_NUMBER_FLAG_SIGNED | InputType.TYPE_NUMBER_FLAG_DECIMAL);
+            openingBalance.setHint(R.string.manual_bank_balance_hint);
+            form.addView(openingBalance, ExpressiveUi.widthMatch(MainActivity.this, 0, 8));
+
+            android.app.AlertDialog dialog = new android.app.AlertDialog.Builder(MainActivity.this)
+                .setTitle(R.string.manual_bank_dialog_title)
+                .setView(form)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.manual_bank_save, null)
+                .create();
+            dialog.setOnShowListener(ignored -> dialog.getButton(
+                android.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener(button -> {
+                    String name = bankName.getText().toString().trim();
+                    String account = accountNumber.getText().toString().trim();
+                    if (name.isEmpty() || name.length() > 80 || name.indexOf('|') >= 0) {
+                        bankName.setError(getString(R.string.manual_bank_invalid_name));
+                        return;
+                    }
+                    if (account.length() > 64 || account.indexOf('|') >= 0) {
+                        accountNumber.setError(getString(R.string.manual_bank_invalid_account));
+                        return;
+                    }
+                    Long amount = CashStore.parseAmount(MainActivity.this,
+                        openingBalance.getText().toString());
+                    if (amount == null) {
+                        openingBalance.setError(getString(R.string.manual_bank_invalid_balance));
+                        return;
+                    }
+                    try {
+                        if (ManualBankStore.add(MainActivity.this, name,
+                                account.isEmpty() ? null : account, amount)) {
+                            dialog.dismiss();
+                            view.loadSaved();
+                            Toast.makeText(MainActivity.this,
+                                R.string.manual_bank_added, Toast.LENGTH_SHORT).show();
+                        } else {
+                            bankName.setError(getString(R.string.manual_bank_duplicate));
+                        }
+                    } catch (Exception failure) {
+                        android.util.Log.e("Balance", "manual bank account save failed", failure);
+                        Toast.makeText(MainActivity.this,
+                            R.string.manual_bank_save_failed, Toast.LENGTH_LONG).show();
+                    }
+                }));
+            dialog.show();
         }
 
         private LinearLayout buildEmptyBanks() {
@@ -2419,6 +2496,13 @@ public class MainActivity extends Activity {
             scan.setOnClickListener(v -> scanAction.run());
             scan.setEnabled(!loading);
             empty.addView(scan, new LinearLayout.LayoutParams(-1, -2));
+            TextView add = ExpressiveUi.button(this,
+                getString(R.string.dashboard_add_bank_action), false);
+            add.setOnClickListener(v -> showAddBankDialog());
+            add.setEnabled(!loading);
+            LinearLayout.LayoutParams addLp = new LinearLayout.LayoutParams(-1, -2);
+            addLp.topMargin = ExpressiveUi.dp(this, 8);
+            empty.addView(add, addLp);
             empty.setClickable(!loading);
             empty.setFocusable(true);
             if (!loading) empty.setOnClickListener(v -> scanAction.run());
@@ -3118,6 +3202,11 @@ public class MainActivity extends Activity {
         private void applySaved(LinkedHashMap<String, Bank> saved, Context app, String statusText) {
             banks.clear();
             banks.putAll(saved);
+            try {
+                ManualBankStore.mergeInto(app, banks);
+            } catch (Exception failure) {
+                android.util.Log.e("Balance", "manual bank accounts could not be loaded", failure);
+            }
             BalanceData.limitZaminBalancesForDisplay(banks);
             excluded.clear();
             excluded.addAll(BalanceData.getExcluded(app));
