@@ -175,7 +175,7 @@ final class BackupManager {
 
     private static void writeStreamingPayload(Context context, Writer writer) throws Exception {
         writer.write("{\"payloadFormat\":" + PAYLOAD_FORMAT + ",\"balances\":");
-        writer.write(BalanceData.serialize(ManualBankStore.mergeInto(
+        writer.write(BalanceData.serialize(ManualBankStore.withManualAccounts(
             context, BalanceData.read(context))));
         writer.write(",\"transactions\":{\"transactions\":[");
         final boolean[] first = {true};
@@ -253,7 +253,7 @@ final class BackupManager {
 
         json.name("balances").beginArray();
         for (Map.Entry<String, Bank> entry
-                : ManualBankStore.mergeInto(context, BalanceData.read(context)).entrySet()) {
+                : ManualBankStore.withManualAccounts(context, BalanceData.read(context)).entrySet()) {
             Bank bank = entry.getValue();
             json.beginObject().name("key").value(entry.getKey()).name("name").value(bank.name)
                 .name("amount").value(bank.amount).name("date").value(bank.date)
