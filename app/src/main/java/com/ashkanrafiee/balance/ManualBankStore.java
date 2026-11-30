@@ -109,6 +109,15 @@ final class ManualBankStore {
         return smsBalances;
     }
 
+    static boolean remove(Context context, String key) throws Exception {
+        synchronized (BalanceData.class) {
+            LinkedHashMap<String, Bank> accounts = read(context);
+            if (accounts.remove(key) == null) return false;
+            write(context, accounts);
+            return true;
+        }
+    }
+
     static int mergeImported(Context context, Bank incoming) throws Exception {
         synchronized (BalanceData.class) {
             LinkedHashMap<String, Bank> accounts = read(context);
