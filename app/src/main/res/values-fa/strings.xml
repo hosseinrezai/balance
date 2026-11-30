@@ -592,4 +592,8 @@
     <string name="manual_bank_duplicate">این حساب قبلاً ثبت شده یا با حساب پیامکی تداخل دارد</string>
     <string name="manual_bank_added">حساب جدید ثبت شد</string>
     <string name="manual_bank_save_failed">ثبت حساب انجام نشد؛ اطلاعات ذخیره نشد</string>
+    <string name="manual_bank_delete_action">حذف حساب</string>
+    <string name="manual_bank_delete_confirm">این حساب دستی حذف شود؟</string>
+    <string name="manual_bank_deleted">حساب حذف شد</string>
+    <string name="manual_bank_delete_failed">حذف حساب انجام نشد</string>
 </resources>
