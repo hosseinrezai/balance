@@ -3226,7 +3226,14 @@ public class MainActivity extends Activity {
          *  inside the list's new extent. Both depend on how much room the banks section has, so they
          *  are re-derived only when the strip actually appears or goes away. */
         void updateSmsBanner() {
-            boolean visible = DashboardLayout.smsBannerVisible(!banks.isEmpty(),
+            boolean hasSmsBalances = false;
+            for (Bank bank : banks.values()) {
+                if (!ManualBankStore.SENDER.equals(bank.sender)) {
+                    hasSmsBalances = true;
+                    break;
+                }
+            }
+            boolean visible = DashboardLayout.smsBannerVisible(hasSmsBalances,
                 checkSelfPermission(Manifest.permission.READ_SMS));
             boolean showCommitments = BalanceData.getShowCommitments(MainActivity.this);
             boolean layoutChanged = visible != smsBanner || showCommitments != commitmentsCard;
@@ -4185,10 +4192,12 @@ public class MainActivity extends Activity {
         void showBankMenu(String key, String bankName, long amount) {
             String displayName = BankRules.displayName(MainActivity.this, bankName);
             boolean isExcluded = BalanceData.isExcluded(excluded, key);
+            Bank selected = banks.get(key);
+            boolean manual = selected != null && ManualBankStore.SENDER.equals(selected.sender);
             String[] options = {
                 getString(isExcluded ? R.string.action_include : R.string.action_exclude),
                 getString(R.string.action_copy_balance),
-                getString(R.string.figure_title)
+                getString(manual ? R.string.manual_bank_delete_action : R.string.figure_title)
             };
             showDialog(new android.app.AlertDialog.Builder(MainActivity.this)
                 .setTitle(displayName)
@@ -4207,6 +4216,24 @@ public class MainActivity extends Activity {
                             Toast.LENGTH_SHORT).show();
                     } else if (which == 1) {
                         copyBalance(displayName, amount);
+                    } else if (manual) {
+                        showDialog(new android.app.AlertDialog.Builder(MainActivity.this)
+                            .setTitle(R.string.manual_bank_delete_action)
+                            .setMessage(R.string.manual_bank_delete_confirm)
+                            .setNegativeButton(R.string.lock_cancel, null)
+                            .setPositiveButton(R.string.manual_bank_delete_action, (confirm, action) -> {
+                                try {
+                                    if (ManualBankStore.remove(MainActivity.this, key)) {
+                                        loadSaved();
+                                        Toast.makeText(MainActivity.this,
+                                            R.string.manual_bank_deleted, Toast.LENGTH_SHORT).show();
+                                    }
+                                } catch (Exception failure) {
+                                    android.util.Log.e("Balance", "manual bank account delete failed", failure);
+                                    Toast.makeText(MainActivity.this,
+                                        R.string.manual_bank_delete_failed, Toast.LENGTH_LONG).show();
+                                }
+                            }).create());
                     } else {
                         if (hidden || !mainResumed || LockManager.isSessionLocked()) return;
                         Bank bank = banks.get(key);
