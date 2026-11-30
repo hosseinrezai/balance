@@ -331,7 +331,7 @@ public class MainActivity extends Activity {
                     .setTitle(getString(R.string.permission_rationale_title))
                     .setMessage(getString(R.string.permission_rationale_message))
                     .setPositiveButton(getString(R.string.permission_ask_again), (d, w) -> requestSms())
-                    .setNegativeButton(android.R.string.lock_cancel, null)
+                    .setNegativeButton(android.R.string.cancel, null)
                     .create());
             } else if (!granted) {
                 // A permanent denial (check "don't ask again") can no longer be lifted by re-requesting;
@@ -340,7 +340,7 @@ public class MainActivity extends Activity {
                     .setTitle(getString(R.string.permission_title))
                     .setMessage(getString(R.string.permission_settings_message))
                     .setPositiveButton(getString(R.string.permission_open_settings), (d, w) -> openSmsSettings())
-                    .setNegativeButton(android.R.string.lock_cancel, null)
+                    .setNegativeButton(android.R.string.cancel, null)
                     .create());
             }
             // A permission result is an automatic update, not a manual refresh. If the dialog
@@ -807,7 +807,7 @@ public class MainActivity extends Activity {
                 : R.string.cash_dashboard_disable_message)
             .setPositiveButton(enable ? R.string.cash_dashboard_enable : R.string.cash_dashboard_disable,
                 (d, w) -> changeCash(write, null))
-            .setNegativeButton(android.R.string.lock_cancel, null)
+            .setNegativeButton(android.R.string.cancel, null)
             .setNeutralButton(enable ? R.string.cash_dashboard_show_review
                 : R.string.cash_dashboard_review_cash, (d, w) -> {
                     if (enable) {
@@ -881,7 +881,7 @@ public class MainActivity extends Activity {
             .setTitle(R.string.cash_dashboard_adjust)
             .setView(scroll)
             .setPositiveButton(R.string.cash_dashboard_save, null)
-            .setNegativeButton(android.R.string.lock_cancel, null)
+            .setNegativeButton(android.R.string.cancel, null)
             .setNeutralButton(R.string.cash_dashboard_history, (d, w) -> openCashRelatedHistory(true))
             .create();
         if (LockManager.isEnabled(this))
@@ -1392,7 +1392,7 @@ public class MainActivity extends Activity {
                 else showDialog(new android.app.AlertDialog.Builder(this)
                     .setTitle(R.string.scan_reread_action)
                     .setMessage(R.string.scan_reread_message)
-                    .setNegativeButton(android.R.string.lock_cancel, null)
+                    .setNegativeButton(android.R.string.cancel, null)
                     .setPositiveButton(R.string.scan_reread_action,
                         (confirm, button) -> view.refresh(false, false, false, true))
                     .create());
