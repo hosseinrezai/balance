@@ -580,4 +580,16 @@
     <string name="widget_locked_message">Balance is locked — balances stay hidden while the app lock is on</string>
     <string name="toast_auto_hide_on">Auto-mask turned on</string>
     <string name="toast_auto_hide_off">Auto-mask turned off</string>
+    <string name="dashboard_add_bank_action">Add new account</string>
+    <string name="manual_bank_dialog_title">Add a bank account</string>
+    <string name="manual_bank_name_hint">Bank name or account title</string>
+    <string name="manual_bank_account_hint">Account number (optional)</string>
+    <string name="manual_bank_balance_hint">Opening balance (Rial/Toman)</string>
+    <string name="manual_bank_save">Save account</string>
+    <string name="manual_bank_invalid_name">Enter an account name (up to 80 characters)</string>
+    <string name="manual_bank_invalid_account">Invalid account number</string>
+    <string name="manual_bank_invalid_balance">Enter a valid balance</string>
+    <string name="manual_bank_duplicate">This account already exists or conflicts with an SMS account</string>
+    <string name="manual_bank_added">Account added</string>
+    <string name="manual_bank_save_failed">The account could not be saved</string>
 </resources>
