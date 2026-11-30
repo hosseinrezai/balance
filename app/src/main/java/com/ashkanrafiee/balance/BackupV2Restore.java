@@ -1479,8 +1479,10 @@ final class BackupV2Restore {
             Bank incoming = new Bank(name, row.getLong("amount"), row.getLong("date"),
                 row.getString("sender"), account);
             if (ManualBankStore.SENDER.equals(incoming.sender)) {
-                // A live SMS balance already wins for the same exact identity.
-                if (current.containsKey(key)) return;
+                // A live SMS snapshot wins only when it is at least as recent as the
+                // manually entered opening balance.
+                Bank currentSms = current.get(key);
+                if (currentSms != null && currentSms.date >= incoming.date) return;
                 Bank oldManual = manual.get(key);
                 if (oldManual == null || incoming.date > oldManual.date) {
                     manual.put(key, incoming);
