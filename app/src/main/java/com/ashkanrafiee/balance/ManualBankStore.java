@@ -86,9 +86,19 @@ final class ManualBankStore {
     }
 
     static void mergeInto(Context context, Map<String, Bank> smsBalances) throws Exception {
-        for (Map.Entry<String, Bank> entry : read(context).entrySet()) {
-            // A current SMS snapshot is authoritative for the exact same bank/account identity.
-            if (!smsBalances.containsKey(entry.getKey()))
+        synchronized (BalanceData.class) {
+            LinkedHashMap<String, Bank> manual = read(context);
+            boolean changed = false;
+            for (String key : new java.util.ArrayList<>(manual.keySet())) {
+                if (smsBalances.containsKey(key)) {
+                    // Once SMS starts identifying the exact account, its live balance becomes
+                    // authoritative; remove the now-redundant manual snapshot to prevent double count.
+                    manual.remove(key);
+                    changed = true;
+                }
+            }
+            if (changed) write(context, manual);
+            for (Map.Entry<String, Bank> entry : manual.entrySet())
                 smsBalances.put(entry.getKey(), entry.getValue());
         }
     }
