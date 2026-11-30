@@ -103,6 +103,12 @@ final class ManualBankStore {
         }
     }
 
+    static LinkedHashMap<String, Bank> withManualAccounts(Context context,
+            LinkedHashMap<String, Bank> smsBalances) throws Exception {
+        mergeInto(context, smsBalances);
+        return smsBalances;
+    }
+
     static int mergeImported(Context context, Bank incoming) throws Exception {
         synchronized (BalanceData.class) {
             LinkedHashMap<String, Bank> accounts = read(context);
