@@ -592,4 +592,8 @@
     <string name="manual_bank_duplicate">This account already exists or conflicts with an SMS account</string>
     <string name="manual_bank_added">Account added</string>
     <string name="manual_bank_save_failed">The account could not be saved</string>
+    <string name="manual_bank_delete_action">Delete account</string>
+    <string name="manual_bank_delete_confirm">Delete this manually added account?</string>
+    <string name="manual_bank_deleted">Account deleted</string>
+    <string name="manual_bank_delete_failed">The account could not be deleted</string>
 </resources>
