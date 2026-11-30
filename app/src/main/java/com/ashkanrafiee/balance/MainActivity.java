@@ -331,7 +331,7 @@ public class MainActivity extends Activity {
                     .setTitle(getString(R.string.permission_rationale_title))
                     .setMessage(getString(R.string.permission_rationale_message))
                     .setPositiveButton(getString(R.string.permission_ask_again), (d, w) -> requestSms())
-                    .setNegativeButton(android.R.string.cancel, null)
+                    .setNegativeButton(android.R.string.lock_cancel, null)
                     .create());
             } else if (!granted) {
                 // A permanent denial (check "don't ask again") can no longer be lifted by re-requesting;
