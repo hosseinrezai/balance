@@ -90,11 +90,16 @@ final class ManualBankStore {
             LinkedHashMap<String, Bank> manual = read(context);
             boolean changed = false;
             for (String key : new java.util.ArrayList<>(manual.keySet())) {
-                if (smsBalances.containsKey(key)) {
-                    // Once SMS starts identifying the exact account, its live balance becomes
-                    // authoritative; remove the now-redundant manual snapshot to prevent double count.
+                Bank sms = smsBalances.get(key);
+                Bank entered = manual.get(key);
+                if (sms != null && sms.date >= entered.date) {
+                    // A same-account SMS snapshot supersedes the manual opening balance only
+                    // when the SMS evidence is at least as recent.
                     manual.remove(key);
                     changed = true;
+                } else if (sms != null) {
+                    // The user's manual count is newer than the last message in the inbox.
+                    smsBalances.put(key, entered);
                 }
             }
             if (changed) write(context, manual);
