@@ -580,4 +580,16 @@
     <string name="widget_locked_message">برنامهٔ Balance قفل است — تا وقتی قفل برنامه روشن است، موجودی‌ها پنهان می‌مانند</string>
     <string name="toast_auto_hide_on">پنهان‌سازی خودکار موجودی‌ها فعال شد</string>
     <string name="toast_auto_hide_off">پنهان‌سازی خودکار موجودی‌ها غیرفعال شد</string>
+    <string name="dashboard_add_bank_action">افزودن حساب جدید</string>
+    <string name="manual_bank_dialog_title">ثبت حساب بانکی جدید</string>
+    <string name="manual_bank_name_hint">نام بانک یا عنوان حساب</string>
+    <string name="manual_bank_account_hint">شماره حساب (اختیاری)</string>
+    <string name="manual_bank_balance_hint">موجودی اولیه (ریال/تومان)</string>
+    <string name="manual_bank_save">ثبت حساب</string>
+    <string name="manual_bank_invalid_name">نام حساب را وارد کنید (حداکثر ۸۰ نویسه)</string>
+    <string name="manual_bank_invalid_account">شماره حساب نامعتبر است</string>
+    <string name="manual_bank_invalid_balance">موجودی معتبر را وارد کنید</string>
+    <string name="manual_bank_duplicate">این حساب قبلاً ثبت شده یا با حساب پیامکی تداخل دارد</string>
+    <string name="manual_bank_added">حساب جدید ثبت شد</string>
+    <string name="manual_bank_save_failed">ثبت حساب انجام نشد؛ اطلاعات ذخیره نشد</string>
 </resources>
