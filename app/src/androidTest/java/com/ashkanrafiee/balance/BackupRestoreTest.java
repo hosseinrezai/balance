@@ -1316,4 +1316,66 @@ public class BackupRestoreTest {
         assertEquals("local-name", commitmentById(out, "id-shared").name);
         assertEquals("new", commitmentById(out, "id-new").name);
     }
+
+    @Test public void manualAccounts_rejectDuplicatesAndCanBeDeleted() throws Exception {
+        assertTrue(ManualBankStore.add(ctx, "Mellat", "123456", 2_500_000L));
+        assertFalse(ManualBankStore.add(ctx, "Mellat", "123456", 3_000_000L));
+        LinkedHashMap<String, Bank> accounts = ManualBankStore.read(ctx);
+        assertEquals(1, accounts.size());
+        String key = BalanceData.storageKey("Mellat", "123456");
+        assertEquals(2_500_000L, accounts.get(key).amount);
+        assertTrue(ManualBankStore.remove(ctx, key));
+        assertTrue(ManualBankStore.read(ctx).isEmpty());
+    }
+
+    @Test public void manualAccount_isProtectedFromOlderSmsAndSupersededByNewerSms()
+            throws Exception {
+        assertTrue(ManualBankStore.add(ctx, "Mellat", "123456", 2_500_000L));
+        String key = BalanceData.storageKey("Mellat", "123456");
+        Bank entered = ManualBankStore.read(ctx).get(key);
+        assertTrue(entered != null);
+
+        LinkedHashMap<String, Bank> sms = new LinkedHashMap<>();
+        sms.put(key, new Bank("Mellat", 2_000_000L, entered.date - 1L, "sms", "123456"));
+        ManualBankStore.mergeInto(ctx, sms);
+        assertEquals(2_500_000L, sms.get(key).amount);
+        assertEquals(ManualBankStore.SENDER, sms.get(key).sender);
+        assertEquals(1, ManualBankStore.read(ctx).size());
+
+        sms.clear();
+        sms.put(key, new Bank("Mellat", 2_700_000L, entered.date + 1L, "sms", "123456"));
+        ManualBankStore.mergeInto(ctx, sms);
+        assertEquals(2_700_000L, sms.get(key).amount);
+        assertEquals("sms", sms.get(key).sender);
+        assertTrue(ManualBankStore.read(ctx).isEmpty());
+    }
+
+    @Test public void manualAccounts_surviveLegacyEncryptedBackupRestore() throws Exception {
+        assertManualAccountBackupRoundTrip(false, "manual-legacy.balance");
+    }
+
+    @Test public void manualAccounts_surviveFramedEncryptedBackupRestore() throws Exception {
+        assertManualAccountBackupRoundTrip(true, "manual-framed.balance");
+    }
+
+    private void assertManualAccountBackupRoundTrip(boolean framed, String fileName)
+            throws Exception {
+        assertTrue(ManualBankStore.add(ctx, "Mellat", "123456", 2_500_000L));
+        Uri backup = uri(fileName);
+        if (framed) BackupManager.createFramed(ctx, backup, PASSWORD);
+        else BackupManager.create(ctx, backup, PASSWORD);
+
+        BalanceData.reset(ctx, true);
+        assertTrue(ManualBankStore.read(ctx).isEmpty());
+        BackupManager.restore(ctx, backup, PASSWORD);
+
+        Bank restored = ManualBankStore.read(ctx)
+            .get(BalanceData.storageKey("Mellat", "123456"));
+        assertTrue("manual account must be restored", restored != null);
+        assertEquals(2_500_000L, restored.amount);
+        assertEquals("Mellat", restored.name);
+        assertEquals("123456", restored.account);
+        assertEquals(ManualBankStore.SENDER, restored.sender);
+    }
+
 }
