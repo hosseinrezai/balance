@@ -27,13 +27,13 @@ Balance has **no internet permission**. Your messages are processed on your phon
 
 - **Protect what you keep.** Saved financial records are encrypted. Add an optional PIN, password or fingerprint lock.
 - **Choose what others see.** Hide balances on demand, with optional automatic hiding. Balance hiding is off by default.
-- **Stay in control of sharing.** Export CSV or create password-encrypted backups where you choose. CSV files are **not encrypted**; backups also contain saved bank-message samples.
+- **Stay in control of sharing.** Export CSV or create password-encrypted backups where you choose. Backups include manually entered accounts as well as SMS-derived balances and saved bank-message samples. CSV files are **not encrypted**.
 
 ## More than a balance checker
 
 | Benefit | What you can do |
 | --- | --- |
-| **Your money at a glance** | See balances across banks and accounts, choose which count toward your total, and spot out-of-date figures. |
+| **Your money at a glance** | See balances across banks and accounts, choose which count toward your total, and spot out-of-date figures. Add an account manually with a name, optional account number and opening balance; a later matching bank SMS can take over when it reports a newer balance. |
 | **History you can make sense of** | Explore deposits and withdrawals, search and filter your history, and add private notes and tags. See payment details when the bank's message includes them. |
 | **Clarity when something is missing** | Check the bank messages behind your figures when available. Spot balance changes the available transactions don't explain, without inventing missing payments. |
 | **A plan for what's next** | Track one-off and recurring payments and money you're expecting, with reminders and separate totals for what you owe and what's owed to you. |
