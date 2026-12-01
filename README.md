@@ -33,7 +33,7 @@ Balance has **no internet permission**. Your messages are processed on your phon
 
 | Benefit | What you can do |
 | --- | --- |
-| **Your money at a glance** | See balances across banks and accounts, choose which count toward your total, and spot out-of-date figures. Add an account manually with a name, optional account number and opening balance; a later matching bank SMS can take over when it reports a newer balance. |
+| **Your money at a glance** | See balances across banks and accounts, choose which count toward your total, and spot out-of-date figures. Add an account manually with a name, optional account number and opening balance; a matching bank SMS dated at least as recently as the manual entry can take over. |
 | **History you can make sense of** | Explore deposits and withdrawals, search and filter your history, and add private notes and tags. See payment details when the bank's message includes them. |
 | **Clarity when something is missing** | Check the bank messages behind your figures when available. Spot balance changes the available transactions don't explain, without inventing missing payments. |
 | **A plan for what's next** | Track one-off and recurring payments and money you're expecting, with reminders and separate totals for what you owe and what's owed to you. |
